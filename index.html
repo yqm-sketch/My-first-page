@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小米家电商城</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "MiSans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部标题栏 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .tab-nav a {
+            text-decoration: none;
+            color: #666;
+            font-size: 18px;
+            padding: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .tab-nav a.active {
+            color: #ff6700;
+            border-bottom: 2px solid #ff6700;
+            font-weight: 500;
+        }
+
+        .tab-nav a:hover {
+            color: #ff6700;
+        }
+
+        /* 商品网格布局 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+
+        /* 商品卡片通用样式 */
+        .product-card {
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 大图卡片（占2格） */
+        .product-card.large {
+            grid-column: span 1;
+            grid-row: span 1;
+            padding: 0;
+        }
+
+        .product-card.large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 商品图片 */
+        .product-img {
+            width: 100%;
+            max-width: 200px;
+            height: auto;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+
+        /* 商品信息 */
+        .product-info {
+            text-align: center;
+            width: 100%;
+        }
+
+        .product-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 500;
+            color: #ff6700;
+        }
+
+        .product-price del {
+            color: #999;
+            font-size: 14px;
+            margin-left: 5px;
+            font-weight: 400;
+        }
+        /* 浏览更多卡片 */
+        .more-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .more-card:hover {
+            background-color: #f9f9f9;
+        }
+
+        .more-text {
+            font-size: 24px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .more-subtext {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .more-arrow {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #ff6700;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .more-arrow::after {
+            content: "→";
+            font-size: 24px;
+            color: #ff6700;
+            font-weight: bold;
+        }
+
+        .more-card:hover .more-arrow {
+            background-color: #ff6700;
+        }
+
+        .more-card:hover .more-arrow::after {
+            color: #fff;
+        }
+
+        /* 右侧悬浮侧边栏 */
+        .sidebar {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 999;
+        }
+
+        .sidebar-item {
+            width: 60px;
+            height: 60px;
+            background-color: #fff;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-item:hover {
+            background-color: #ff6700;
+            color: #fff;
+        }
+
+        .sidebar-icon {
+            font-size: 24px;
+            margin-bottom: 3px;
+        }
+
+        .sidebar-text {
+            font-size: 12px;
+        }
+
+        /* 回顶部按钮 */
+        .back-top {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #fff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 999;
+        }
+
+        .back-top:hover {
+            background-color: #ff6700;
+            color: #fff;
+        }
+
+        .back-top::after {
+            content: "↑";
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 992px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部导航 -->
+        <div class="header">
+            <h1>家电</h1>
+            <div class="tab-nav">
+                <a href="#" class="active">热门</a>
+                <a href="#">电视影音</a>
+                <a href="#">空调</a>
+            </div>
+        </div>
+        <!-- 商品网格 -->
+        <div class="product-grid">
+            <!-- 第一行 -->
+            <div class="product-card large">
+                <img src="imges/1.webp" alt="小米电视S Mini LED系列">
+            </div>
+            <div class="product-card">
+                <img src="imges/3.webp" alt="小米电视S Pro Mini LED系列" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">小米电视S Pro Mini LED系列</div>
+                    <div class="product-desc">288Hz超高刷、4+64G大存储</div>
+                    <div class="product-price">4999元起</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="imges/4.webp" alt="小米电视S Mini LED系列" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">小米电视S Mini LED系列</div>
+                    <div class="product-desc">Mini LED 高分区背光、1200nits峰值...</div>
+                    <div class="product-price">2999元起</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="imges/5.webp" alt="Redmi智能电视X 2025款" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">Redmi智能电视X 2025款</div>
+                    <div class="product-desc">240Hz竞技模式|4+64GB|全色温双色...</div>
+                    <div class="product-price">3499元起</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="imges/6.webp" alt="巨省电 小米空调 1.5匹新1级能效" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">巨省电 小米空调 1.5匹新1级能效</div>
+                    <div class="product-desc">强劲制冷 | 高效节能 | 智能互联</div>
+                    <div class="product-price">1999元 <del>2499元</del></div>
+                </div>
+            </div>
+
+            <!-- 第二行 -->
+            <div class="product-card large">
+                <img src="imges/2.webp" alt="精护洗Pro 洗烘10kg">
+            </div>
+            <div class="product-card">
+                <img src="imges/7.webp" alt="巨省电Pro 立式3匹 超一级能效" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">巨省电Pro 立式3匹 超一级能效 ...</div>
+                    <div class="product-desc">硬核飓风 智能省电</div>
+                    <div class="product-price">5999元 <del>6499元</del></div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="imges/8.webp" alt="米家双门冰箱 185L" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">米家双门冰箱 185L</div>
+                    <div class="product-desc">小体积大容量 节能低噪</div>
+                    <div class="product-price">799元 <del>1299元</del></div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="imges/9.webp" alt="米家电烤箱" class="product-img">
+                <div class="product-info">
+                    <div class="product-title">米家电烤箱</div>
+                    <div class="product-desc">全能烘焙体验</div>
+                    <div class="product-price">299元 <del>329元</del></div>
+                </div>
+            </div>
+            <div class="more-card">
+                <div class="more-text">浏览更多</div>
+                <div class="more-subtext">热门</div>
+                <div class="more-arrow"></div>
+            </div>
+        </div>
+    </div>
+    <!-- 右侧侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-item">
+            <div class="sidebar-icon">📱</div>
+            <div class="sidebar-text">手机APP</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">👤</div>
+            <div class="sidebar-text">个人中心</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">🔧</div>
+            <div class="sidebar-text">售后服务</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">🎧</div>
+            <div class="sidebar-text">人工客服</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">🛒</div>
+            <div class="sidebar-text">购物车</div>
+        </div>
+    </div>
+
+    <!-- 回顶部按钮 -->
+    <div class="back-top" id="backTop"></div>
+
+    <script>
+        // 回顶部功能
+        const backTop = document.getElementById('backTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backTop.style.display = 'flex';
+            } else {
+                backTop.style.display = 'none';
+            }
+        });
+
+        backTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 标签切换效果
+        const tabs = document.querySelectorAll('.tab-nav a');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
